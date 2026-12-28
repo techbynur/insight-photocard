@@ -20,11 +20,13 @@ dialog img{width:170px;height:170px;border-radius:50%;border:4px solid #fff;anim
 #ig{display:grid;place-items:center;width:62px;height:62px;margin:14px auto 18px;border-radius:19px;background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af,#515bd4);position:relative;overflow:hidden;animation:g 1.6s ease-in-out infinite alternate}
 #ig:after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(100deg,transparent,#fffc,transparent);animation:s 3s infinite}
 @keyframes g{from{box-shadow:0 0 8px #fff6}to{box-shadow:0 0 30px 6px #fffc}}@media(prefers-reduced-motion){dialog img,#ig{animation:none}}
+#lg{display:flex;gap:8px;align-items:center}#logos{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0}#logos img{width:52px;height:38px;object-fit:contain;flex:none;padding:3px;border-radius:8px;background:#fff2;border:2px solid transparent;cursor:pointer}#logos img.on{border-color:#fff;box-shadow:0 0 10px #fff}
+.mini{margin:0;flex:none;font-size:12px;padding:5px 9px;border-radius:8px;border:1px solid #fff6;background:#0006;color:#fff;cursor:pointer}[hidden]{display:none!important}
 </style></head><body>
 <header><img src="icon-192.png" alt=""><h1>ইনসাইট ফটোকার্ড</h1><button id="dev" onclick="about.showModal()">ডেভেলপার</button><button id="install" hidden>ইনস্টল করুন</button></header>
 <main><section id="prev"><canvas id="c"></canvas><div class="row" style="margin-top:10px"><button id="dl">ডাউনলোড</button><button id="both">দুই সাইজই</button><button id="share">শেয়ার</button></div></section>
 <div id="ctl">
-<div><label>লোগো পরিবর্তন (স্বচ্ছ PNG)<input type="file" id="lf" accept="image/*"></label><button id="lr">আগের লোগো ফিরিয়ে আনুন</button></div>
+<div id="lg"><div id="logos"></div><label class="mini">+ লোগো<input type="file" id="lf" accept="image/*" hidden></label><button class="mini" id="lr">✕ মুছুন</button></div>
 <div><label>মূল ছবি বা ভিডিও<input type="file" id="f1" accept="image/*,video/*"></label><div id="trim" hidden><label>ভিডিও কাটুন: <span id="tl"></span></label><label>শুরু<input type="range" id="from" step=".1"></label><label>শেষ<input type="range" id="to" step=".1"></label></div><button id="x1">✕ মূল ছবি ডিলিট</button><label>দ্বিতীয় ছবি (ইনসেট বা দুই ছবির কার্ডে)<input type="file" id="f2" accept="image/*"></label><button id="x2">✕ দ্বিতীয় ছবি ডিলিট</button>
 <div class="row"><label>জুম<input type="range" id="zoom" min="1" max="3" step=".01" value="1"></label><label>উজ্জ্বলতা<input type="range" id="bright" min="60" max="140" value="100"></label><label>সাইজ<select id="size"><option value="1350">৪:৫</option><option value="1080">১:১</option></select></label></div><small>ছবি সরাতে কার্ডের ওপর টেনে ধরুন।</small></div>
 <div><label>শিরোনাম (রঙিন করতে *তারকা* দিন)<textarea id="head" rows="3">আপনার *শিরোনাম* এখানে লিখুন</textarea></label><label>দ্বিতীয় বক্তব্য (দুই বক্তব্যের কার্ডে)<textarea id="head2" rows="2"></textarea></label>

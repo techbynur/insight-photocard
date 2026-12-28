@@ -46,7 +46,7 @@ if(who&&L_!=8)x.fillText('– '+who,L_==8?W/2:box[0]+box[2]/2,H-135);
 const d=new Date().toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'}).replace(',','');
 x.textAlign='left';x.fillText($('foot').value,45,H-45);x.textAlign='right';x.fillText(d,W-45,H-45);
 if($('src').value){x.font="400 24px 'Hind Siliguri'";x.textAlign='center';x.fillText('সূত্র: '+$('src').value,W/2,H-90)}
-if(logo.width){const w=225,h=w*logo.height/logo.width;x.shadowColor='#0009';x.shadowBlur=14*k;x.drawImage(logo,30,28,w,h);x.shadowBlur=0}}
+if(logo.width){const q=Math.min(225/logo.width,130/logo.height),w=logo.width*q,h=logo.height*q;x.shadowColor='#0009';x.shadowBlur=14*k;x.drawImage(logo,30,28,w,h);x.shadowBlur=0}}
 const H=()=>+$('size').value;
 const tpl=[];L.forEach((n,i)=>T.forEach((_,j)=>{const e=document.createElement('canvas');e.title=n;e.onclick=()=>{l=i;t=j;render()};tpl.push([i,j,e]);$('list').append(e)}));
 let tm;function render(){draw(c,l,t,H());clearTimeout(tm);tm=setTimeout(()=>tpl.forEach(([i,j,e])=>{draw(e,i,j,H(),.2);e.className=(i==l&&j==t?'on':best.includes(i*5+j)?'top':'')}),150)}
@@ -86,6 +86,12 @@ const down=f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f)
 $('dl').onclick=async()=>{if(busy)return;if(!isV())return save(H());ready=await record();down(ready)};
 const sh=$('share').onclick;$('share').onclick=async()=>{if(!isV())return sh();if(busy)return;if(!ready){ready=await record();alert('ভিডিও তৈরি হয়েছে। আবার শেয়ার চাপুন।');return}if(navigator.canShare?.({files:[ready]}))navigator.share({files:[ready]}).catch(()=>{});else down(ready)};
 ['head','who','src','foot','from','to','badge','size','f1','list'].forEach(i=>$(i).addEventListener(i=='list'?'click':'input',()=>ready=null));
-const def='logo.png';try{const u=localStorage.logo;if(u)logo.src=u}catch{}
-$('lf').onchange=async e=>{const file=e.target.files[0];if(!file)return;const m=await createImageBitmap(file),n=Math.min(1,600/Math.max(m.width,m.height)),q=document.createElement('canvas');q.width=m.width*n;q.height=m.height*n;q.getContext('2d').drawImage(m,0,0,q.width,q.height);const u=q.toDataURL();logo.src=u;try{localStorage.logo=u}catch{}};
-$('lr').onclick=()=>{try{localStorage.removeItem('logo')}catch{}logo.src=def};
+const def='logo.png';let logos=[],cur=def;
+try{logos=JSON.parse(localStorage.logos||'[]');cur=localStorage.logo||def}catch{}
+if(cur!=def&&!logos.includes(cur))logos.push(cur);
+function keep(){try{localStorage.logos=JSON.stringify(logos);localStorage.logo=cur}catch{alert('জায়গা নেই, আগের কোনো লোগো মুছে আবার দিন।')}}
+function strip(){$('logos').replaceChildren(...[def,...logos].map(u=>{const i=new Image;i.src=u;i.alt='লোগো';i.className=u==cur?'on':'';i.onclick=()=>{cur=u;logo.src=u;keep();strip()};return i}));$('lr').hidden=cur==def}
+$('lf').onchange=async e=>{const file=e.target.files[0];if(!file)return;const m=await createImageBitmap(file),n=Math.min(1,400/Math.max(m.width,m.height)),q=document.createElement('canvas');q.width=m.width*n;q.height=m.height*n;q.getContext('2d').drawImage(m,0,0,q.width,q.height);
+cur=q.toDataURL();if(!logos.includes(cur))logos.push(cur);logo.src=cur;keep();strip();e.target.value=''};
+$('lr').onclick=()=>{if(!confirm('বাছাই করা লোগোটি মুছবেন?'))return;logos=logos.filter(u=>u!=cur);cur=def;logo.src=def;keep();strip()};
+logo.src=cur;strip();
