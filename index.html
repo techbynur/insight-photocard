@@ -28,13 +28,15 @@ summary{font-weight:600;cursor:pointer}details[open] summary{margin-bottom:8px}
 #ctl input,#ctl textarea,#ctl select{margin:3px 0;padding:7px;font-size:15px}#prev .row{margin-top:8px}#prev button{padding:9px 10px}
 .mini{font-size:14px;padding:8px 10px;text-align:center}.mini:after{display:none}
 .sl{display:flex;align-items:center;gap:8px;margin:2px 0;font-size:14px}.sl span{width:92px;flex:none}.sl input{flex:1;min-width:0;border:0;background:none;accent-color:#3cdf09}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:#021f09;padding:5px;border-radius:12px}nav .mini{padding:9px 2px;font-size:13px}.mini.on{background:#3cdf09;color:#032}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px}#layers{margin-top:6px}#layers button{flex:none;font-size:12px}
 </style></head><body>
 <header><img src="icon-192.png" alt=""><h1>ইনসাইট ফটোকার্ড</h1><button id="dev" onclick="about.showModal()">ডেভেলপার</button><button id="install" hidden>ইনস্টল করুন</button></header>
-<main><section id="prev"><canvas id="c"></canvas>
+<main><section id="prev"><canvas id="c"></canvas><div id="bar" hidden><div class="tools"><button class="mini" id="fl">⇋ ফ্লিপ</button><button class="mini" id="rl">↺ ঘোরান</button><button class="mini" id="rr">↻ ঘোরান</button><button class="mini" id="cb">✂️ ক্রপ</button><button class="mini" id="up">⬆ সামনে</button><button class="mini" id="dn">⬇ পেছনে</button><button class="mini" id="dp">⧉ কপি</button><button class="mini" id="rs">⟲ রিসেট</button><button class="mini" id="rm">🗑 মুছুন</button></div><div id="crop" hidden><label class="sl"><span>বাম থেকে</span><input type="range" id="cr0" min="0" max="0.45" step="0.01" value="0"></label><label class="sl"><span>ওপর থেকে</span><input type="range" id="cr1" min="0" max="0.45" step="0.01" value="0"></label><label class="sl"><span>ডান থেকে</span><input type="range" id="cr2" min="0" max="0.45" step="0.01" value="0"></label><label class="sl"><span>নিচ থেকে</span><input type="range" id="cr3" min="0" max="0.45" step="0.01" value="0"></label></div></div><div id="layers" class="row"></div>
 <div class="row"><button class="mini" id="un">↶ আনডু</button><button class="mini" id="re">↷ রিডু</button></div>
 <div class="row"><button id="dl">ডাউনলোড</button><button id="both">দুই সাইজই</button><button id="share">শেয়ার</button></div></section>
 <div id="ctl">
-<div><div class="row"><label class="mini">📷 ছবি / ভিডিও দিন<input type="file" id="f1" accept="image/*,video/*" hidden></label><button class="mini" id="x1">✕ ছবি মুছুন</button><select id="size"><option value="1350">৪:৫</option><option value="1080">১:১</option></select></div>
+<div><div class="row"><label class="mini">＋ অবজেক্ট<input type="file" id="ob" accept="image/*" multiple hidden></label><label class="mini">📷 ছবি / ভিডিও দিন<input type="file" id="f1" accept="image/*,video/*" hidden></label><button class="mini" id="x1">✕ ছবি মুছুন</button><select id="size"><option value="1350">৪:৫</option><option value="1080">১:১</option></select></div>
 <textarea id="head" rows="2" aria-label="শিরোনাম">আপনার *শিরোনাম* এখানে লিখুন</textarea><small>রঙিন করতে শব্দের আগে-পরে * দিন</small>
 <div id="trim" hidden><small>ভিডিও কাটুন: <span id="tl"></span></small><label class="sl"><span>শুরু</span><input type="range" id="from" step=".1"></label><label class="sl"><span>শেষ</span><input type="range" id="to" step=".1"></label></div></div>
 <details open><summary>🎨 টেমপ্লেট (১০০টি)</summary><div id="list"></div></details>
