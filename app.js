@@ -15,7 +15,7 @@ lines=lines.filter(v=>v.length);if(lines.length*s*1.35<=h&&lines.every(v=>v.redu
 x.textAlign='left';x.textBaseline='middle';let y=b+(h-lines.length*s*1.35)/2+s*.68;
 for(const v of lines){let X=al=='left'?a:a+(w-v.reduce((n,k)=>n+k[2],0))/2;for(const[q,on,n]of v){x.fillStyle=on?hi:col;x.fillText(q,X,y);X+=n}y+=s*1.35}return lines.length*s*1.35}
 function draw(cv,L_,Ti,H,k=1){if(cv.width!=W*k||cv.height!=Math.round(H*k)){cv.width=W*k;cv.height=H*k}const x=cv.getContext('2d');x.setTransform(k,0,0,k,0,0);
-const[A,B,hi]=T[Ti],ink=Ti==4?'#111111':'#ffffff',z=+$('zoom').value,f=`brightness(${$('bright').value}%)`+(L_==9?' grayscale(1)':'');
+const[A,B,hi]=T[Ti],ink=Ti==4?'#111111':'#ffffff',z=Math.max(1,+$('zoom').value),f=`brightness(${$('bright').value}%)`+(L_==9?' grayscale(1)':'');
 const head=$('head').value,who=$('who').value;const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,B);bg.addColorStop(1,A);x.fillStyle=bg;x.fillRect(0,0,W,H);
 const fade=(m,r,s,px,py,zz)=>{o.width=W*k;o.height=H*k;const y=o.getContext('2d');y.scale(k,k);img(y,m,r,px,py,zz,f);y.globalCompositeOperation='destination-out';const[a,b,w,h]=r;
 for(const[side,n]of Object.entries(s)){const g=y.createLinearGradient(...{t:[0,b,0,b+n],b:[0,b+h,0,b+h-n],l:[a,0,a+n,0],r:[a+w,0,a+w-n,0]}[side]);[1,.84,.5,.16,0].forEach((v,i)=>g.addColorStop(i/4,`rgba(0,0,0,${v})`));y.fillStyle=g;y.fillRect(a-1,b-1,w+2,h+2)}x.drawImage(o,0,0,W,H)};
@@ -123,3 +123,22 @@ $('x3').onclick=()=>{bgp=null;ready=null;render()};
 
 const r0=render;render=function(){$('px').value=-ox;$('py').value=-oy;r0()};
 $('px').oninput=()=>{ox=-$('px').value;ready=null;render()};$('py').oninput=()=>{oy=-$('py').value;ready=null;render()};
+
+const pts=new Map;let d0=0,z0=1;
+const dist=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size==2){d0=dist();z0=+$('zoom').value}};
+c.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+if(pts.size==1){ox=clamp(ox-dx/c.clientWidth,-.5,.5);oy=clamp(oy-dy/c.clientWidth,-.35,.65)}else if(d0)$('zoom').value=clamp(z0*dist()/d0,.3,3);ready=null;draw(c,l,t,H())};
+c.onpointerup=c.onpointercancel=e=>{pts.delete(e.pointerId);if(!pts.size)render()};
+const ids=['head','head2','who','src','foot','zoom','bright','badge','size','bo','by','bx','bz'];
+let hist=[],pos=-1,ht;
+const snap=()=>({v:ids.map(i=>$(i).value),n:[l,t,ox,oy],m:[p1,p2,bgp]});
+const same=(a,b)=>a&&String(a.v)==String(b.v)&&String(a.n)==String(b.n)&&a.m.every((x,i)=>x===b.m[i]);
+function btns(){$('un').disabled=pos<1;$('re').disabled=pos>=hist.length-1}
+function note(){clearTimeout(ht);const q=snap();if(same(hist[pos],q))return;hist=hist.slice(0,pos+1);hist.push(q);if(hist.length>40)hist.shift();pos=hist.length-1;btns()}
+const r1=render;render=function(){r1();clearTimeout(ht);ht=setTimeout(note,400)};
+['head','head2','who','src','foot','zoom','bright','badge','size'].forEach(i=>$(i).oninput=()=>{ready=null;render()});
+$('list').addEventListener('click',()=>render());
+function go(d){if(busy)return;note();const q=hist[pos+d];if(!q)return;pos+=d;stopV();ids.forEach((i,k)=>$(i).value=q.v[k]);[l,t,ox,oy]=q.n;[p1,p2,bgp]=q.m;ready=null;trimUI();if(isV()){p1.play();loop()}render();btns()}
+$('un').onclick=()=>go(-1);$('re').onclick=()=>go(1);
+note();
