@@ -1,5 +1,5 @@
 const $=i=>document.getElementById(i),c=$('c'),W=1080;
-const L=['গ্রেডিয়েন্ট','ছবি ওপরে','লেখা ওপরে','ব্রেকিং','উদ্ধৃতি','পাশাপাশি','ইনসেট','দুই ছবি','দুই বক্তব্য','শোক','ফ্রেম','ভাসমান কার্ড','তির্যক','টিভি বার','পোলারয়েড','বৃত্ত','পূর্ণ ছবি','বামে ছবি'];
+const L=['গ্রেডিয়েন্ট','ছবি ওপরে','লেখা ওপরে','ব্রেকিং','উদ্ধৃতি','পাশাপাশি','ইনসেট','দুই ছবি','দুই বক্তব্য','শোক','ফ্রেম','ভাসমান কার্ড','তির্যক','টিভি বার','পোলারয়েড','বৃত্ত','পূর্ণ ছবি','বামে ছবি','উক্তি ব্যানার','উক্তি গ্রিড'];
 const T=[['#012a09','#0d6b1c','#d5fc0a'],['#140000','#800d0d','#ffe23a'],['#020a24','#14399c','#5fe1ff'],['#000000','#262016','#f2c14e'],['#ffffff','#e6ece6','#d5142b']];
 const o=document.createElement('canvas');
 let p1,p2,l=0,t=0,ox=0,oy=0,best=[];
@@ -19,6 +19,7 @@ const[A,B,hi]=T[Ti],ink=Ti==4?'#111111':'#ffffff',z=+$('zoom').value,f=`brightne
 const head=$('head').value,who=$('who').value;const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,B);bg.addColorStop(1,A);x.fillStyle=bg;x.fillRect(0,0,W,H);
 const fade=(m,r,s,px,py,zz)=>{o.width=W*k;o.height=H*k;const y=o.getContext('2d');y.scale(k,k);img(y,m,r,px,py,zz,f);y.globalCompositeOperation='destination-out';const[a,b,w,h]=r;
 for(const[side,n]of Object.entries(s)){const g=y.createLinearGradient(...{t:[0,b,0,b+n],b:[0,b+h,0,b+h-n],l:[a,0,a+n,0],r:[a+w,0,a+w-n,0]}[side]);[1,.84,.5,.16,0].forEach((v,i)=>g.addColorStop(i/4,`rgba(0,0,0,${v})`));y.fillStyle=g;y.fillRect(a-1,b-1,w+2,h+2)}x.drawImage(o,0,0,W,H)};
+if(L_>=18){qcard(x,L_,Ti,H,k,f);return}
 const main=(r,s)=>s?fade(p1,r,s,ox,oy,z):img(x,p1,r,ox,oy,z,f);let box=[70,H*.66,940,H*.23];
 if(L_==0||L_==3||L_==9)main([0,0,W,H*.82],{b:H*.36});
 if(L_==1)main([0,0,W,H*.7],{b:H*.18});
@@ -52,7 +53,7 @@ const tpl=[];L.forEach((n,i)=>T.forEach((_,j)=>{const e=document.createElement('
 let tm;function render(){draw(c,l,t,H());clearTimeout(tm);tm=setTimeout(()=>tpl.forEach(([i,j,e])=>{draw(e,i,j,H(),.2);e.className=(i==l&&j==t?'on':best.includes(i*5+j)?'top':'')}),150)}
 function suggest(){const s=document.createElement('canvas');s.width=s.height=20;const x=s.getContext('2d');x.drawImage(p1,0,0,20,20);const d=x.getImageData(0,0,20,20).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}
 const col=(r+g+b)/1200>185?4:r>g*1.15?1:b>r*1.1?2:g>r*1.05?0:3,q=p1.width/p1.height;
-const ls=p2?[7,6,8]:q>1.3?[1,13,10]:q<.85?[5,17,11]:[0,11,12];best=ls.map(i=>i*5+col);l=ls[0];t=col;best.forEach((n,k)=>$('list').insertBefore(tpl[n][2],$('list').children[k]))}
+const ls=d[3]<20?[18,19,4]:p2?[7,6,8]:q>1.3?[1,13,10]:q<.85?[5,17,11]:[0,11,12];best=ls.map(i=>i*5+col);l=ls[0];t=col;best.forEach((n,k)=>$('list').insertBefore(tpl[n][2],$('list').children[k]))}
 [1,2].forEach(n=>$('f'+n).onchange=async e=>{const file=e.target.files[0];if(!file)return;const m=await createImageBitmap(file);if(n==1){p1=m;ox=oy=0}else p2=m;if(p1)suggest();render()});
 ['head','head2','who','src','foot','zoom','bright','badge','size'].forEach(i=>$(i).oninput=render);
 let last;c.onpointerdown=e=>{last=e;c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>{last=null;render()};
@@ -95,3 +96,24 @@ $('lf').onchange=async e=>{const file=e.target.files[0];if(!file)return;const m=
 cur=q.toDataURL();if(!logos.includes(cur))logos.push(cur);logo.src=cur;keep();strip();e.target.value=''};
 $('lr').onclick=()=>{if(!confirm('বাছাই করা লোগোটি মুছবেন?'))return;logos=logos.filter(u=>u!=cur);cur=def;logo.src=def;keep();strip()};
 logo.src=cur;strip();
+
+let bgp;
+function qcard(x,L_,Ti,H,k,f){const grid=L_==19,band=T[Ti][1]=='#e6ece6'?'#7a0c1c':T[Ti][1],ac=['#1d6b12','#800d0d','#14399c','#8a6100','#c4001a'][Ti],by=H*(grid?.69:.71);
+const g=x.createLinearGradient(0,0,0,H*.4);g.addColorStop(0,['#e4ff9a','#ffe0d6','#d8e6ff','#f6e6b8','#f1f4f1'][Ti]);g.addColorStop(1,'#ffffff');x.fillStyle=g;x.fillRect(0,0,W,H);
+if(grid){x.strokeStyle='#0000000d';x.lineWidth=2;for(let a=0;a<H;a+=45){x.beginPath();x.moveTo(a,0);x.lineTo(a,H);x.moveTo(0,a);x.lineTo(W,a);x.stroke()}}
+x.save();x.beginPath();x.roundRect(0,by,W,H-by,[0,grid?220:0,0,0]);x.clip();x.fillStyle=band;x.fillRect(0,by,W,H-by);
+if(bgp){x.globalAlpha=$('bo').value/100;img(x,bgp,[0,by,W,H-by],0,$('by').value/100,1,'grayscale(1)')}x.restore();
+if(grid){x.strokeStyle=ac;x.lineWidth=3;x.setLineDash([22,14]);x.strokeRect(55,190,970,H*.37);x.setLineDash([]);x.fillStyle='#fff';x.fillRect(475,150,130,80)}
+x.fillStyle=ac;x.textBaseline='middle';x.textAlign='center';x.font='800 170px serif';if(grid)x.fillText('“',540,235);
+text(x,$('head').value,grid?[90,235,900,H*.37-60]:[80,175,920,H*.35],'#111111',ac,grid?'center':'left',68);
+const[name,...role]=$('who').value.split(',');x.textAlign='left';if(name){x.fillStyle='#111';x.font="800 38px 'Baloo Da 2'";x.fillText('– '+name,65,H*.61,400);x.font="400 27px 'Hind Siliguri'";x.fillStyle=ac;x.fillText(role.join(',').trim(),95,H*.61+42,370)}
+if(p1){const n=Math.min((grid?680:640)/p1.width,H*(grid?.46:.52)/p1.height)*$('zoom').value,w=p1.width*n,h=p1.height*n;x.filter=f;x.drawImage(p1,(grid?540:750)-w/2+ox*W,H-h+oy*W,w,h);x.filter='none'}
+const d=new Date().toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'}).replace(',','');
+x.textAlign='center';x.font="600 29px 'Hind Siliguri'";const tw=x.measureText(d).width+36;x.fillStyle=ac;x.beginPath();x.roundRect(W-40-tw,45,tw,52,10);x.fill();x.fillStyle='#fff';x.fillText(d,W-40-tw/2,72);
+x.textAlign='right';x.fillStyle='#222';x.font="400 24px 'Hind Siliguri'";if($('src').value)x.fillText('সূত্র: '+$('src').value,W-40,122);
+if($('badge').value){x.fillStyle='#d5142b';x.font="800 30px 'Baloo Da 2'";x.fillText($('badge').value,W-40,158)}
+x.textAlign='left';x.shadowColor='#000';x.shadowBlur=8*k;x.fillStyle='#fff';x.font="600 30px 'Hind Siliguri'";x.fillText($('foot').value,40,H-42);
+if(logo.width){const q=Math.min(225/logo.width,120/logo.height);x.shadowColor='#0007';x.drawImage(logo,35,30,logo.width*q,logo.height*q)}x.shadowBlur=0}
+$('bf').onchange=async e=>{const file=e.target.files[0];if(!file)return;bgp=await createImageBitmap(file);if(l<18){l=18;t=0}ready=null;render();e.target.value=''};
+$('x3').onclick=()=>{bgp=null;ready=null;render()};
+['bo','by'].forEach(i=>$(i).oninput=()=>{ready=null;render()});
