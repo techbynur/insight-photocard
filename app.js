@@ -10,8 +10,8 @@ function img(x,m,r,px=0,py=0,z=1,f=''){const[a,b,w,h]=r;x.save();x.beginPath();x
 if(!m){x.fillStyle='#456';x.fillRect(a,b,w,h)}else{const s=Math.max(w/m.width,h/m.height)*z,dw=m.width*s,dh=m.height*s;x.filter=f||'none';
 x.drawImage(m,a+(w-dw)*Math.min(1,Math.max(0,.5+px)),b+(h-dh)*Math.min(1,Math.max(0,.35+py)),dw,dh)}x.restore()}
 function grad(x,y0,y1,col){const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,col+'00');g.addColorStop(.45,col+'ee');g.addColorStop(1,col);x.fillStyle=g;x.fillRect(0,y0,W,y1-y0)}
-let cols=[],ENV,capY=0;
-function text(x,str,[a,b,w,h],col,hi,al='center',max=72){let z=max,lines;const own=str===$('head').value;if(own&&x.globalAlpha==1&&ENV)layers(...ENV,0);const fn=$('font')?.value||'Baloo Da 2';
+let cols=[],ENV,capY=0,headBox;
+function text(x,str,[a,b,w,h],col,hi,al='center',max=72){let z=max,lines;const own=str===$('head').value;if(own&&x.canvas==c)headBox=[a,b,w,h];if(own&&x.globalAlpha==1&&ENV)layers(...ENV,0);const fn=$('font')?.value||'Baloo Da 2';
 for(;z>18;z-=2){x.font=`800 ${z}px '${fn}'`;lines=[[]];let on=false,len=0;
 for(const m of str.matchAll(/\n|[^\s]+/g)){if(m[0]=='\n'){lines.push([]);len=0;continue}if(m[0][0]=='*')on=true;let q='';const at=[];[...m[0].split('')].forEach((ch,k)=>{if(ch!='*'){q+=ch;at.push(m.index+k)}});
 const n=x.measureText(q+' ').width;if(len+n>w&&len){lines.push([]);len=0}lines.at(-1).push([q,on,n,at]);len+=n;if(m[0].slice(1).includes('*'))on=false}
@@ -25,7 +25,7 @@ const[A,B,hi]=T[Ti],ink=Ti==4?'#111111':'#ffffff',z=Math.max(1,+$('zoom').value)
 const head=$('head').value,who=$('who').value;const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,B);bg.addColorStop(1,A);x.fillStyle=bg;x.fillRect(0,0,W,H);
 const fade=(m,r,s,px,py,zz)=>{o.width=W*k;o.height=H*k;const y=o.getContext('2d');y.scale(k,k);img(y,m,r,px,py,zz,f);y.globalCompositeOperation='destination-out';const[a,b,w,h]=r;
 for(const[side,n]of Object.entries(s)){const g=y.createLinearGradient(...{t:[0,b,0,b+n],b:[0,b+h,0,b+h-n],l:[a,0,a+n,0],r:[a+w,0,a+w-n,0]}[side]);[1,.84,.5,.16,0].forEach((v,i)=>g.addColorStop(i/4,`rgba(0,0,0,${v})`));y.fillStyle=g;y.fillRect(a-1,b-1,w+2,h+2)}x.drawImage(o,0,0,W,H)};
-if(cv==c)hits=[];ENV=[cv,x,L_,H,f,0,Ti];if(L_>=18){layers(cv,x,L_,H,f,qcard(x,L_,Ti,H,k,f),Ti,1);return}
+if(cv==c)hits=[];ENV=[cv,x,L_,H,f,0,Ti];if($('blank').value=='1'){headBox=null;x.fillStyle=$('bg').value;x.fillRect(0,0,W,H);ENV=null;layers(cv,x,0,H,f,0,Ti,0);layers(cv,x,0,H,f,0,Ti,1);return}if(L_>=18){layers(cv,x,L_,H,f,qcard(x,L_,Ti,H,k,f),Ti,1);return}
 const main=(r,s)=>s?fade(p1,r,s,ox,oy,z):img(x,p1,r,ox,oy,z,f);let box=[70,H*.66,940,H*.23];
 if(L_==0||L_==3||L_==9)main([0,0,W,H*.82],{b:H*.36});
 if(L_==1)main([0,0,W,H*.7],{b:H*.18});
@@ -136,7 +136,7 @@ $('un').onclick=()=>go(-1);$('re').onclick=()=>go(1);
 note();
 
 function isImg(o){return o.k=='img'||o.k=='main'}
-function words(o,L_){return o.k=='name'?($('who').value?'– '+$('who').value.replace(',','\n'):''):o.k=='badge'?(L_==9?'শোক সংবাদ':$('badge').value||(L_==3?'ব্রেকিং নিউজ':'')):o.k=='src'?($('src').value?'সূত্র: '+$('src').value:''):o.k=='foot'?$('foot').value:o.k=='date'?new Date().toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'}).replace(',',''):o.k=='txt'?o.text:''}
+function words(o,L_){if(o.k!='txt'&&o.text!=null)return o.text;return o.k=='name'?($('who').value?'– '+$('who').value.replace(',','\n'):''):o.k=='badge'?(L_==9?'শোক সংবাদ':$('badge').value||(L_==3?'ব্রেকিং নিউজ':'')):o.k=='src'?($('src').value?'সূত্র: '+$('src').value:''):o.k=='foot'?$('foot').value:o.k=='date'?new Date().toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'}).replace(',',''):o.k=='txt'?o.text:''}
 function layers(cv,x,L_,H,f,end,Ti,part){const q=L_>=18,cap=ly.findIndex(o=>o.k=='cap');
 for(const o of part?ly.slice(cap+1):ly.slice(0,cap)){if(o.hide)continue;let m=o.m,w,h,cx,cy,T,lines,z,pill,col;x.save();
 if(o.k=='logo'){if(!logo.width){x.restore();continue}m=logo;const n=Math.min(225/m.width,(q?120:130)/m.height);w=m.width*n;h=m.height*n;cx=30+w/2;cy=28+h/2}
@@ -149,8 +149,9 @@ const light=!q&&Ti==4&&![2,11,16].includes(L_);col=o.col||(pill?'#ffffff':(q&&o.
 cx+=o.dx;cy+=o.dy;const cr=isImg(o)||o.k=='shape'?o.cr:[0,0,0,0],[a,b,c2,d]=cr,box=[-w/2+a*w,-h/2+b*h,w*(1-a-c2),h*(1-b-d)];
 x.globalAlpha=o.al??1;if(o.sd){x.shadowColor='#000b';x.shadowBlur=28}x.translate(cx,cy);x.rotate(o.r);x.scale(o.s*(o.flip&&isImg(o)?-1:1),o.s*(o.fv?-1:1));
 if(T){if(pill){x.fillStyle=pill;x.beginPath();x.roundRect(...box,12);x.fill()}else if(col!='#111111'){x.shadowColor='#000c';x.shadowBlur=8}x.fillStyle=ink(x,col,w,h);x.textAlign='center';x.textBaseline='middle';if(o.st){x.lineJoin='round';x.lineWidth=z/6;x.strokeStyle=col=='#111111'?'#fff':'#000';lines.forEach((v,i)=>x.strokeText(v,0,(i-(lines.length-1)/2)*z*1.4,w-20))}lines.forEach((v,i)=>x.fillText(v,0,(i-(lines.length-1)/2)*z*1.4,w-20))}
-else{if(o.k=='logo'){x.shadowColor='#0009';x.shadowBlur=12}else x.filter=f+(o.fx?' '+o.fx:'')+` brightness(${o.br??1}) contrast(${o.ct??1}) saturate(${o.sa??1})`;if(o.k=='shape'){x.beginPath();x.rect(...box);x.clip();x.fillStyle=ink(x,o.col,w,h);shape(x,o.sh,w,h);border(x,o,w,h);if(o.ol){x.strokeStyle='#fff';x.lineWidth=14;x.stroke()}}else{const src=[a*m.width,b*m.height,m.width*(1-a-c2),m.height*(1-b-d)];if(o.fr&&isImg(o)){const[bx,by,bw,bh]=box,q=Math.min(bw,bh),fw=o.fr=='round'?bw:q,fh=o.fr=='round'?bh:q;
-x.save();x.translate(bx+bw/2,by+bh/2);shape(x,o.fr,fw,fh,1);x.clip();x.translate(-bx-bw/2,-by-bh/2);x.drawImage(m,...src,...box);x.restore();x.save();x.translate(bx+bw/2,by+bh/2);shape(x,o.fr,fw,fh,1);border(x,o,fw,fh);x.restore()}else {x.drawImage(m,...src,...box);if(o.bd){x.beginPath();x.rect(...box);border(x,o,box[2],box[3])}}};if(o.ol&&!o.fr&&o.k!='shape'){x.strokeStyle='#fff';x.lineWidth=10;x.strokeRect(...box)}}
+else{const G=x=>{if(o.k=='logo'){x.shadowColor='#0009';x.shadowBlur=12}else x.filter=f+(o.fx?' '+o.fx:'')+` brightness(${o.br??1}) contrast(${o.ct??1}) saturate(${o.sa??1})`;if(o.k=='shape'){x.beginPath();x.rect(...box);x.clip();x.fillStyle=ink(x,o.col,w,h);shape(x,o.sh,w,h);if(o.m){x.save();x.clip();const n=Math.max(w/o.m.width,h/o.m.height);x.drawImage(o.m,-o.m.width*n/2,-o.m.height*n/2,o.m.width*n,o.m.height*n);x.restore()}border(x,o,w,h);if(o.ol){x.strokeStyle='#fff';x.lineWidth=14;x.stroke()}}else{const src=[a*m.width,b*m.height,m.width*(1-a-c2),m.height*(1-b-d)];if(o.fr&&isImg(o)){const[bx,by,bw,bh]=box,q=Math.min(bw,bh),fw=o.fr=='round'?bw:q,fh=o.fr=='round'?bh:q;
+x.save();x.translate(bx+bw/2,by+bh/2);shape(x,o.fr,fw,fh,1);x.clip();x.translate(-bx-bw/2,-by-bh/2);x.drawImage(m,...src,...box);x.restore();x.save();x.translate(bx+bw/2,by+bh/2);shape(x,o.fr,fw,fh,1);border(x,o,fw,fh);x.restore()}else {x.drawImage(m,...src,...box);if(o.bd){x.beginPath();x.rect(...box);border(x,o,box[2],box[3])}}};if(o.ol&&!o.fr&&o.k!='shape'){x.strokeStyle='#fff';x.lineWidth=10;x.strokeRect(...box)}};if(o.fd?.some(v=>v)){const t=document.createElement('canvas');t.width=Math.max(1,box[2]);t.height=Math.max(1,box[3]);const q=t.getContext('2d');q.translate(-box[0],-box[1]);q.filter=x.filter;G(q);q.filter='none';q.globalCompositeOperation='destination-out';const[bx,by,bw,bh]=box;
+[[bx,by,bx+bw,by],[bx,by,bx,by+bh],[bx+bw,by,bx,by],[bx,by+bh,bx,by]].forEach(([p,r,u,v],i)=>{if(!o.fd[i])return;const g=q.createLinearGradient(p,r,p+(u-p)*o.fd[i],r+(v-r)*o.fd[i]);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');q.fillStyle=g;q.fillRect(bx,by,bw,bh)});x.filter='none';x.drawImage(t,bx,by)}else G(x)}
 x.shadowBlur=0;x.filter='none';x.globalAlpha=1;if(cv==c&&sel==o){x.strokeStyle='#00e5ff';x.lineWidth=5/o.s;x.setLineDash([14/o.s,8/o.s]);x.strokeRect(...box);x.setLineDash([]);for(const[n,u,v]of handles(o,box)){x.beginPath();x.arc(u,v,(n<4?17:13)/o.s,0,7);x.fillStyle=n<4?'#fff':'#00e5ff';x.fill();x.stroke()}}
 x.restore();if(cv==c)hits.push({o,cx,cy,box,w,h})}}
 const paint=()=>{ready=null;draw(c,l,t,H())},label=o=>({main:'মূল ছবি',cap:'মূল ক্যাপশন',badge:'ব্যাজ',src:'সূত্র',foot:'নিচের লেখা',date:'তারিখ',name:'বক্তার নাম',logo:'লোগো',txt:'লেখা: '+o.text,shape:'শেপ'})[o.k]||'ছবি '+(o.id-19);
@@ -279,16 +280,16 @@ const shp=el('div');$('shapes').hidden=false;shp.append($('shapes'));ctl.append(
 tabs.push(['শেপ',[shp]]);const sb=el('button','','শেপ');sb.className='mini';sb.insertAdjacentHTML('afterbegin',ICONS['layout-template']);sb.onclick=()=>show(5);nav.append(sb);
 show(0);render();
 
-function ink(x,col,w,h){if(!col.startsWith('g:'))return col;const g=x.createLinearGradient(-w/2,-h/2,w/2,h/2),[a,b]=col.slice(2).split(',');g.addColorStop(0,a);g.addColorStop(1,b);return g}
+function ink(x,col,w,h){if(!col.startsWith('g:'))return col;const[a,b,an=45]=col.slice(2).split(','),t=an*Math.PI/180,r=Math.hypot(w,h)/2,g=x.createLinearGradient(-r*Math.cos(t),-r*Math.sin(t),r*Math.cos(t),r*Math.sin(t));g.addColorStop(0,a);g.addColorStop(1,b);return g}
 const tray=el('div','tray');wrap.after(tray);let mode='';
 const COL=['#ffffff','#111111','#ff1744','#ff6d00','#ffd600','#c6ff00','#00e676','#1de9b6','#00b0ff','#2979ff','#651fff','#d500f9','#f50057','#8d6e63','g:#ff512f,#f09819','g:#ff0f7b,#6a11cb','g:#00c6ff,#0052d4','g:#11998e,#38ef7d','g:#f7971e,#ffd200','g:#232526,#596164'];
 const FR={'':'আসল',circle:'● গোল',round:'▢ গোল কোনা',hex:'⬢ ষড়ভুজ',star:'★ তারা',heart:'♥ হৃদয়',tri:'▲ ত্রিভুজ',bubble:'💬 বক্স',diamond:'◆ হীরা',penta:'⬟ পঞ্চভুজ',oct:'🛑 অষ্টভুজ',arch:'∩ খিলান'};
 function fill(){tray.replaceChildren();if(!sel||!mode)return;
 if(mode=='col')COL.forEach(v=>{const b=el('button');b.className='sw';b.style.background=v[0]=='g'?`linear-gradient(135deg,${v.slice(2)})`:v;b.setAttribute('aria-label',v);b.onclick=act(o=>o.col=v);tray.append(b)});
-else Object.entries(FR).forEach(([k,n])=>{const b=el('button','',n);b.className='mini';b.onclick=act(o=>o.fr=k);tray.append(b)})}
+else Object.entries(FR).forEach(([k,n])=>{const b=el('button','',n);b.className='mini';b.onclick=act(o=>{if(o.k=='shape')o.sh=k||'rect';else o.fr=k});tray.append(b)})}
 const cb_=el('button','fc','🎨'),fb=el('button','ff','🖼');fl.prepend(cb_,fb);$('rl').hidden=true;
 const open_=m=>()=>{mode=mode==m?'':m;fill()};cb_.onclick=open_('col');fb.onclick=open_('fr');
-const pn2=panel;panel=function(){pn2();cb_.hidden=!sel||isImg(sel)||sel.k=='logo';fb.hidden=!sel||!isImg(sel);if(!sel||(mode=='col'&&cb_.hidden)||(mode=='fr'&&fb.hidden))mode='';fill()};
+const pn2=panel;panel=function(){pn2();cb_.hidden=!sel||isImg(sel)||sel.k=='logo';fb.hidden=!sel||!(isImg(sel)||sel.k=='shape');if(!sel||(mode=='col'&&cb_.hidden)||(mode=='fr'&&fb.hidden))mode='';fill()};
 const pm2=c.onpointermove;c.onpointermove=e=>{if(!grab||grab.o.k!='shape'||grab.n<4)return pm2(e);const{o,cx,cy,n}=grab,[X,Y]=at(e),[u,v]=local(o,cx,cy,X,Y);
 if(n%2==0)o.wx=clamp(Math.abs(u)/180,.08,5);else o.hy=clamp(Math.abs(v)*2/(o.sh=='line'?40:360),.1,o.sh=='line'?20:5);paint()};
 render();
@@ -308,4 +309,39 @@ const pn3=panel;panel=function(){pn3();bb.hidden=!sel||!(isImg(sel)||sel.k=='sha
 const stick=el('div');stick.className='stick';['🔥','❤️','⭐','✅','❌','⚠️','📢','🔴','👉','💯','🎉','🕊️','⚽','🏆','📍','❓'].forEach(t=>{const b=el('button','',t);b.className='mini';b.onclick=()=>{sel={id:uid++,k:'txt',text:t,...fresh(),s:2.2};ly.push(sel);render()};stick.append(b)});
 const blank=el('button','','▧ ফাঁকা ব্যাকগ্রাউন্ড (রঙিন)');blank.className='mini';blank.onclick=()=>{sel={id:uid++,k:'shape',sh:'rect',col:'g:#232526,#596164',...fresh(),wx:3.02,hy:H()/360+.02,lock:true};ly.unshift(sel);mode='col';render()};
 shp.append(el('small','','স্টিকার'),stick,blank);
+render();
+
+ids.push('blank','bg');hist=[];pos=-1;note();
+const file_=(label,fn)=>{const L=el('label','',label);L.className='mini';const i=el('input');i.type='file';i.accept='image/*';i.hidden=true;i.onchange=async()=>{if(i.files[0])fn(await createImageBitmap(i.files[0]));i.value=''};L.append(i);return L};
+const gr=el('div');gr.className='grad';gr.innerHTML='<input type="color" value="#ff0f7b"><input type="color" value="#2979ff"><input type="range" min="0" max="360" value="45" aria-label="গ্রেডিয়েন্টের দিক">';
+const setG=()=>{if(!sel)return;const[a,b,n]=[...gr.children].map(i=>i.value);sel.col=`g:${a},${b},${n}`;paint()};[...gr.children].forEach(i=>{i.oninput=setG;i.onchange=()=>render()});
+const inShape=file_('🖼 শেপে ছবি দিন',m=>{if(sel){sel.m=m;render()}}),rmv=el('button','','✂️ রিমুভার / ইরেজার');rmv.className='mini';
+const fades=el('div');fades.className='fades';['বাম','ওপর','ডান','নিচ'].forEach((n,k)=>{const L=el('label');L.className='sl';L.innerHTML=`<span>${n} স্বচ্ছ</span><input type="range" min="0" max="1" step=".05" value="0">`;const i=L.querySelector('input');i.oninput=()=>{if(sel){sel.fd=[...(sel.fd||[0,0,0,0])];sel.fd[k]=+i.value;paint()}};i.onchange=()=>render();fades.append(L)});
+props.prepend(rmv,inShape,gr,fades);
+const pn4=panel;panel=function(){pn4();if(!sel)return;inShape.hidden=sel.k!='shape';rmv.hidden=!isImg(sel)&&!(sel.k=='shape'&&sel.m);gr.hidden=isImg(sel)||sel.k=='logo';fades.hidden=!(isImg(sel)||sel.k=='shape');[...fades.querySelectorAll('input')].forEach((i,k)=>i.value=sel.fd?.[k]||0)};
+const blankBtn=el('button','','📄 ফাঁকা পেজ'),tplBtn=el('button','','টেমপ্লেটে ফিরুন'),bgc=$('bg');blankBtn.className=tplBtn.className='mini';
+blankBtn.onclick=()=>{$('blank').value='1';ly.forEach(o=>{if(['badge','src','foot','date','name'].includes(o.k))o.hide=true});if(p1&&!isV()){ly.push({id:uid++,k:'img',m:p1,...fresh()});$('x1').click()}sel=null;render()};
+tplBtn.onclick=()=>{$('blank').value='0';ly.forEach(o=>{if(o.k!='logo')o.hide=false});render()};
+const bl=el('label','','পেজের রং ');bl.append(bgc);bgc.hidden=false;bgc.oninput=()=>paint();tp.append(blankBtn,tplBtn,bl);$('list').addEventListener('click',()=>{if($('blank').value=='1')tplBtn.click()});
+const dlg=el('dialog');dlg.className='ed';document.body.append(dlg);
+function editText(o){const src={name:'who',src:'src',foot:'foot'}[o.k];dlg.innerHTML='<textarea rows="3"></textarea><button>ঠিক আছে</button>';const t=dlg.firstChild;t.value=o.k=='txt'?o.text:src?$(src).value:words(o,l);dlg.lastChild.onclick=()=>{if(src)$(src).value=t.value;else o.text=t.value;dlg.close();render()};dlg.showModal();t.focus()}
+let tap=null;c.addEventListener('pointerdown',e=>tap=pts.size<2?[e.clientX,e.clientY,sel]:null);
+c.addEventListener('pointerup',e=>{if(!tap||Math.hypot(e.clientX-tap[0],e.clientY-tap[1])>6)return;if(sel){if(sel==tap[2]&&!isImg(sel)&&!['shape','logo'].includes(sel.k))editText(sel);return}const[X,Y]=at(e);if(headBox){const[a,b,w,h]=headBox;if(X>a&&X<a+w&&Y>b&&Y<b+h){show(1);$('head').focus();$('head').scrollIntoView({block:'center'})}}});
+const SEG='https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/';let seg;
+async function person(cv){if(!window.SelfieSegmentation)await new Promise((ok,no)=>{const j=el('script');j.src=SEG+'selfie_segmentation.js';j.crossOrigin='anonymous';j.onload=ok;j.onerror=no;document.head.append(j)});
+if(!seg){seg=new SelfieSegmentation({locateFile:f=>SEG+f});seg.setOptions({modelSelection:0})}let mask;seg.onResults(r=>mask=r.segmentationMask);await seg.send({image:cv});const x=cv.getContext('2d');x.globalCompositeOperation='destination-in';x.drawImage(mask,0,0,cv.width,cv.height);x.globalCompositeOperation='source-over'}
+function editor(m,done){const n=Math.min(1,1400/Math.max(m.width,m.height)),cv=el('canvas');cv.width=m.width*n;cv.height=m.height*n;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(m,0,0,cv.width,cv.height);const W_=cv.width,H_=cv.height,orig=x.getImageData(0,0,W_,H_),past=[];
+let tool='erase',size=40,tol=40,down=false;const save_=()=>{past.push(x.getImageData(0,0,W_,H_));if(past.length>12)past.shift()};
+function wand(seeds){const d=x.getImageData(0,0,W_,H_),p=d.data,seen=new Uint8Array(W_*H_);for(const[sx,sy]of seeds){const s0=sy*W_+sx;if(!p[s0*4+3])continue;const R=p[s0*4],G=p[s0*4+1],B=p[s0*4+2],st=[s0];while(st.length){const i=st.pop(),k=i*4;if(seen[i]||Math.hypot(p[k]-R,p[k+1]-G,p[k+2]-B)>tol)continue;seen[i]=1;p[k+3]=0;const cx=i%W_;if(cx)st.push(i-1);if(cx<W_-1)st.push(i+1);if(i>=W_)st.push(i-W_);if(i<W_*(H_-1))st.push(i+W_)}}x.putImageData(d,0,0)}
+function brush(e){const r=cv.getBoundingClientRect(),u=W_/r.width,X=(e.clientX-r.left)*u,Y=(e.clientY-r.top)*u;x.save();x.beginPath();x.arc(X,Y,size*u/2,0,7);if(tool=='erase'){x.globalCompositeOperation='destination-out';x.fill()}else{x.clip();const t=el('canvas');t.width=W_;t.height=H_;t.getContext('2d').putImageData(orig,0,0);x.drawImage(t,0,0)}x.restore()}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);save_();if(tool=='wand'){const r=cv.getBoundingClientRect(),u=W_/r.width;wand([[Math.min(W_-1,(e.clientX-r.left)*u|0),Math.min(H_-1,(e.clientY-r.top)*u|0)]])}else{down=true;brush(e)}};cv.onpointermove=e=>down&&brush(e);cv.onpointerup=cv.onpointercancel=()=>down=false;
+dlg.replaceChildren();const bar=el('div'),btn_=(t,fn)=>{const b=el('button','',t);b.className='mini';b.onclick=()=>fn(b);bar.append(b);return b};
+const pick=(t,v)=>btn_(t,b=>{tool=v;[...bar.children].forEach(k=>k.classList.remove('on'));b.classList.add('on')});pick('🧽 মুছুন','erase').classList.add('on');pick('🖌 ফেরান','restore');pick('🪄 রং ধরে মুছুন','wand');
+btn_('👤 মানুষ রেখে ব্যাকগ্রাউন্ড মুছুন',async b=>{const t=b.textContent;b.textContent='কাজ চলছে...';save_();try{await person(cv)}catch{alert('প্রথমবার ইন্টারনেট চালু রাখুন, তারপর আবার চাপুন।')}b.textContent=t});
+btn_('⬜ একরঙা পটভূমি মুছুন',()=>{save_();const q=[];for(let i=0;i<W_;i+=20)q.push([i,0],[i,H_-1]);for(let i=0;i<H_;i+=20)q.push([0,i],[W_-1,i]);wand(q)});
+btn_('↶ আগের ধাপ',()=>past.length&&x.putImageData(past.pop(),0,0));btn_('⟲ আসল ছবি',()=>{save_();x.putImageData(orig,0,0)});btn_('বাতিল',()=>dlg.close());btn_('✅ ঠিক আছে',async()=>{done(await createImageBitmap(cv));dlg.close();render()});
+const sl=(t,min,max,v,fn)=>{const L=el('label');L.className='sl';L.innerHTML=`<span>${t}</span><input type="range" min="${min}" max="${max}" value="${v}">`;L.lastChild.oninput=e=>fn(+e.target.value);return L};
+dlg.append(cv,sl('ব্রাশ',8,120,40,v=>size=v),sl('রঙের সীমা',5,140,40,v=>tol=v),bar);dlg.showModal()}
+rmv.onclick=()=>{const o=sel;if(o)editor(o.k=='main'?p1:o.m,m=>{if(o.k=='main')p1=m;else o.m=m})};
+const rm2=el('button','','✂️ ব্যাকগ্রাউন্ড রিমুভার');rm2.className='mini';rm2.onclick=()=>{if(sel&&(isImg(sel)||sel.m))return rmv.onclick();if(p1&&!isV())editor(p1,m=>p1=m);else alert('আগে একটি ছবি দিন বা সিলেক্ট করুন।')};first.prepend(rm2);
 render();
